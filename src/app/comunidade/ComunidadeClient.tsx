@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -41,8 +41,12 @@ export function ComunidadeClient({
   initialMembers = [],
   activeMembersCount = 0,
   initialInteractions = {},
+  initialHasMore = false,
+  initialCounts,
 }: {
   initialSubmissions: CommunitySubmissionItem[];
+  initialHasMore?: boolean;
+  initialCounts?: Record<string, { likes: number; comments: number }>;
   initialMembers?: MemberAvatarCard[];
   activeMembersCount?: number;
   initialInteractions?: Record<string, { likes: LikeUserItem[]; comments: CommentItem[] }>;
@@ -54,15 +58,20 @@ export function ComunidadeClient({
     (returnTo: string) => router.push(`/entrar?callbackUrl=${encodeURIComponent(returnTo)}`),
     [router]
   );
-  const [submissions] = useState<CommunitySubmissionItem[]>(initialSubmissions);
+  const [submissions, setSubmissions] = useState<CommunitySubmissionItem[]>(initialSubmissions);
   const [kindFilter, setKindFilter] = useState("todos");
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  // Descarta respostas de um filtro antigo que cheguem depois da troca de filtro.
+  const feedRequestRef = useRef(0);
   const [showAllAvatars, setShowAllAvatars] = useState(false);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [interactionsMap, setInteractionsMap] =
     useState<Record<string, { likes: LikeUserItem[]; comments: CommentItem[] }>>(initialInteractions);
   const [counts, setCounts] = useState<Record<string, { likes: number; comments: number }>>(() => {
-    const map: Record<string, { likes: number; comments: number }> = {};
+    const map: Record<string, { likes: number; comments: number }> = { ...(initialCounts || {}) };
     for (const [subId, entry] of Object.entries(initialInteractions)) {
       map[subId] = { likes: entry.likes.length, comments: entry.comments.length };
     }
@@ -93,7 +102,7 @@ export function ComunidadeClient({
         if (!data) return;
         if (data.currentUserId) setCurrentUserId(data.currentUserId);
         if (Array.isArray(data.likedIds)) setLikedIds(new Set(data.likedIds));
-        if (data.counts) setCounts(data.counts);
+        if (data.counts) setCounts((prev) => ({ ...prev, ...data.counts }));
       })
       .catch(() => {});
   }, [session?.user?.email]);
@@ -215,7 +224,55 @@ export function ComunidadeClient({
     setFormOpen(false);
   };
 
-  const filtered = kindFilter === "todos" ? submissions : submissions.filter((s) => s.kind === kindFilter);
+  const loadFeed = useCallback(async (kind: string, offset: number) => {
+    const requestId = ++feedRequestRef.current;
+    setLoadingMore(true);
+    setLoadError(false);
+    try {
+      const params = new URLSearchParams({ offset: String(offset) });
+      if (kind !== "todos") params.set("kind", kind);
+      const res = await fetch(`/api/community?${params}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("feed");
+      const data = await res.json();
+      if (requestId !== feedRequestRef.current) return;
+      const incoming: CommunitySubmissionItem[] = Array.isArray(data.submissions) ? data.submissions : [];
+      setSubmissions((prev) => {
+        if (offset === 0) return incoming;
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...incoming.filter((p) => !seen.has(p.id))];
+      });
+      setHasMore(Boolean(data.hasMore));
+      if (data.counts) setCounts((prev) => ({ ...prev, ...data.counts }));
+    } catch {
+      if (requestId === feedRequestRef.current) setLoadError(true);
+    } finally {
+      if (requestId === feedRequestRef.current) setLoadingMore(false);
+    }
+  }, []);
+
+  const changeKind = (kind: string) => {
+    if (kind === kindFilter) return;
+    setKindFilter(kind);
+    setSubmissions([]);
+    setHasMore(false);
+    loadFeed(kind, 0);
+  };
+
+  // Rolagem infinita: carrega a próxima página quando o fim da lista se aproxima da tela.
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMore || loadingMore || loadError) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) loadFeed(kindFilter, submissions.length);
+      },
+      { rootMargin: "600px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loadError, kindFilter, submissions.length, loadFeed]);
+
+  const filtered = submissions;
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8 lg:px-10">
@@ -354,7 +411,8 @@ export function ComunidadeClient({
             <button
               key={k}
               type="button"
-              onClick={() => setKindFilter(k)}
+              onClick={() => changeKind(k)}
+              aria-pressed={kindFilter === k}
               className="min-h-[40px] rounded-md border px-3.5 py-1.5 text-xs sm:text-sm font-semibold"
               style={{
                 backgroundColor: kindFilter === k ? "var(--accent-emerald)" : "var(--bg-card)",
@@ -380,7 +438,11 @@ export function ComunidadeClient({
         </a>
       </div>
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && loadingMore ? (
+        <p role="status" className="mt-6 py-10 text-center text-sm" style={{ color: "var(--text-muted)" }}>
+          Carregando publicações...
+        </p>
+      ) : filtered.length === 0 ? (
         <div
           className="mt-6 rounded-xl border p-8 text-center text-sm"
           style={{
@@ -394,7 +456,7 @@ export function ComunidadeClient({
       ) : (
         <>
         <div className={`mt-6 grid gap-6 md:grid-cols-2 ${filtered.length >= 3 ? "lg:grid-cols-3" : ""}`}>
-        {filtered.slice(0, visibleCount).map((s) => {
+        {filtered.map((s) => {
           const postCounts = counts[s.id] || { likes: 0, comments: 0 };
           const isLiked = likedIds.has(s.id);
           const isHighlighted = highlightedPostId === s.id;
@@ -500,17 +562,36 @@ export function ComunidadeClient({
           );
         })}
         </div>
-        {filtered.length > visibleCount && (
-          <div className="mt-6 flex justify-center">
+        <div ref={sentinelRef} aria-hidden="true" />
+        <div className="mt-6 flex justify-center" aria-live="polite">
+          {loadError ? (
             <button
               type="button"
-              onClick={() => setVisibleCount((c) => c + 24)}
-              className="btn-secondary min-h-[42px] rounded-md px-5 py-2 text-xs sm:text-sm font-semibold"
+              onClick={() => loadFeed(kindFilter, submissions.length)}
+              className="btn-secondary min-h-[44px] rounded-md px-5 py-2 text-sm font-semibold"
             >
-              Carregar mais publicações ({filtered.length - visibleCount} restantes)
+              Não foi possível carregar. Tentar de novo
             </button>
-          </div>
-        )}
+          ) : loadingMore ? (
+            <p className="py-3 text-sm" style={{ color: "var(--text-muted)" }}>
+              Carregando mais publicações...
+            </p>
+          ) : hasMore ? (
+            <button
+              type="button"
+              onClick={() => loadFeed(kindFilter, submissions.length)}
+              className="btn-secondary min-h-[44px] rounded-md px-5 py-2 text-sm font-semibold"
+            >
+              Carregar mais publicações
+            </button>
+          ) : (
+            submissions.length > 12 && (
+              <p className="py-3 text-sm" style={{ color: "var(--text-muted)" }}>
+                Você chegou ao fim das publicações.
+              </p>
+            )
+          )}
+        </div>
         </>
       )}
 

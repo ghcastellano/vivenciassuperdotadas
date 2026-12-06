@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ExternalLink, MapPin } from "lucide-react";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { ImageCurtainReveal } from "@/components/EditorialEffects";
+import { ShowMore } from "@/components/ShowMore";
 
 export const metadata: Metadata = {
   title: "Eventos",
@@ -37,6 +38,11 @@ export default async function EventosPage() {
     }
   }
 
+  // "Próximos" inclui o que começou há até 3 horas, para o evento não sumir enquanto acontece.
+  const cutoff = Date.now() - 3 * 60 * 60 * 1000;
+  const upcoming = events.filter((ev) => new Date(ev.event_date).getTime() >= cutoff);
+  const past = events.filter((ev) => new Date(ev.event_date).getTime() < cutoff).reverse();
+
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8 lg:px-10">
       <div className="max-w-3xl space-y-3 border-b pb-8" style={{ borderColor: "var(--border-subtle)" }}>
@@ -49,7 +55,7 @@ export default async function EventosPage() {
         </p>
       </div>
 
-      {events.length === 0 ? (
+      {upcoming.length === 0 ? (
         <div
           className="mt-8 rounded-xl border p-10 text-center text-sm"
           style={{
@@ -62,8 +68,37 @@ export default async function EventosPage() {
         </div>
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((ev) => (
-            <article key={ev.id} className="editorial-card overflow-hidden rounded-xl flex flex-col justify-between">
+          {upcoming.map((ev) => (
+            <EventCard key={ev.id} ev={ev} />
+          ))}
+        </div>
+      )}
+
+      {past.length > 0 && (
+        <section className="mt-16 border-t pt-10" style={{ borderColor: "var(--border-subtle)" }}>
+          <h2 className="font-display text-2xl font-semibold">Encontros anteriores</h2>
+          <p className="mt-1 text-sm" style={{ color: "var(--text-muted)" }}>
+            Registro do que já aconteceu, do mais recente ao mais antigo.
+          </p>
+          <ShowMore
+            initial={6}
+            step={6}
+            className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            moreLabel="Mostrar encontros mais antigos"
+          >
+            {past.map((ev) => (
+              <EventCard key={ev.id} ev={ev} past />
+            ))}
+          </ShowMore>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function EventCard({ ev, past = false }: { ev: EventItem; past?: boolean }) {
+  return (
+            <article className="editorial-card overflow-hidden rounded-xl flex flex-col justify-between">
               <div>
                 <div className="aspect-[16/9] w-full overflow-hidden bg-black/5">
                   <ImageCurtainReveal
@@ -93,6 +128,7 @@ export default async function EventosPage() {
                   </p>
                 </div>
               </div>
+              {!past && (
               <div className="px-5 pb-5">
                 <a
                   href={ev.event_link}
@@ -104,10 +140,7 @@ export default async function EventosPage() {
                   <ExternalLink className="h-4 w-4" />
                 </a>
               </div>
+              )}
             </article>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

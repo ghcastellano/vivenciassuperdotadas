@@ -74,6 +74,8 @@ export function CommunityInteractionsModal({
   const [comments, setComments] = useState<CommentItem[]>(initialComments);
   const [loading, setLoading] = useState(false);
   const [draft, setDraft] = useState("");
+  // Comentários vêm do mais antigo ao mais novo: mostra os 20 mais recentes e revela os anteriores sob demanda.
+  const [visibleComments, setVisibleComments] = useState(20);
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
@@ -326,7 +328,19 @@ export function CommunityInteractionsModal({
             </p>
           ) : (
             <ul className="space-y-4">
-              {comments.map((c) => {
+              {comments.length > visibleComments && (
+                <li>
+                <button
+                  type="button"
+                  onClick={() => setVisibleComments((v) => v + 20)}
+                  className="min-h-[44px] w-full text-xs font-semibold underline"
+                  style={{ color: "var(--accent-emerald)" }}
+                >
+                  Ver comentários anteriores ({comments.length - visibleComments})
+                </button>
+                </li>
+              )}
+              {comments.slice(-visibleComments).map((c) => {
                 const canModify = currentUserId && (c.user_id === currentUserId || isAdmin);
                 const isEditing = editingId === c.id;
                 return (

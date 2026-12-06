@@ -1,13 +1,65 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, BookOpen, X, ArrowRight, Copy, Check } from "lucide-react";
-import { GLOSSARY_ITEMS, KNOWLEDGE_ITEMS, type KnowledgeItem } from "@/lib/institutional-data";
+import { GLOSSARY_ITEMS, KNOWLEDGE_ITEMS, LIBRARY_ITEMS, type KnowledgeItem } from "@/lib/institutional-data";
 
 const CATEGORIES = ["Todas", "Legislação Federal", "Diretrizes MEC", "Regulamentação"] as const;
 
+type Section = "leis" | "teoria" | "historico";
+
+const SECTIONS: { key: Section; label: string; eyebrow: string; title: string; titleEm: string; intro: string }[] = [
+  {
+    key: "leis",
+    label: "Leis e diretrizes",
+    eyebrow: "Legislação Federal, Diretrizes MEC & Fontes Primárias",
+    title: "Fontes oficiais,",
+    titleEm: "leis e diretrizes",
+    intro:
+      "Transcrições literais da legislação brasileira e das diretrizes do Ministério da Educação (MEC), com links diretos para os documentos originais — sem interpretação clínica ou autoral.",
+  },
+  {
+    key: "teoria",
+    label: "Teoria",
+    eyebrow: "Renzulli, Gagné, Sternberg, Dabrowski & Assincronia",
+    title: "Os modelos teóricos,",
+    titleEm: "direto da fonte",
+    intro:
+      "Artigos de acesso aberto, em português, sobre os modelos que fundamentam a área: Renzulli, Gagné, Sternberg, Dabrowski e o conceito de assincronia. Cada link leva ao texto completo no site do periódico.",
+  },
+  {
+    key: "historico",
+    label: "Histórico",
+    eyebrow: "Pesquisa e inclusão ao longo do tempo",
+    title: "Como chegamos",
+    titleEm: "até aqui",
+    intro:
+      "Como a pesquisa e as políticas de inclusão para AH/SD se construíram. Por enquanto reunimos artigos sobre o Brasil; textos sobre o percurso em outros países entram assim que encontrarmos boas fontes abertas.",
+  },
+];
+
 export default function ConhecimentoPage() {
+  const [section, setSection] = useState<Section>("leis");
+  const [topic, setTopic] = useState<string>("Todos");
+
+  // A aba fica no endereço (#teoria, #historico) para o link poder ser compartilhado.
+  useEffect(() => {
+    const fromHash = window.location.hash.replace("#", "");
+    if (fromHash === "teoria" || fromHash === "historico") setSection(fromHash);
+  }, []);
+
+  const changeSection = (next: Section) => {
+    setSection(next);
+    setTopic("Todos");
+    window.history.replaceState(null, "", next === "leis" ? "/conhecimento" : `/conhecimento#${next}`);
+  };
+
+  const sectionInfo = SECTIONS.find((sec) => sec.key === section) || SECTIONS[0];
+  const libraryInSection = LIBRARY_ITEMS.filter((item) => item.section === section);
+  const topics = ["Todos", ...Array.from(new Set(libraryInSection.map((item) => item.topic)))];
+  const libraryFiltered = topic === "Todos" ? libraryInSection : libraryInSection.filter((item) => item.topic === topic);
+
   const [selectedCat, setSelectedCat] = useState<string>("Todas");
   const [activeArticle, setActiveArticle] = useState<KnowledgeItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -30,19 +82,124 @@ export default function ConhecimentoPage() {
     <div className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8 lg:px-10">
       <div className="max-w-3xl space-y-3 border-b pb-8" style={{ borderColor: "var(--border-subtle)" }}>
         <p className="font-mono-num text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--accent-emerald)" }}>
-          Legislação Federal, Diretrizes MEC &amp; Fontes Primárias
+          {sectionInfo.eyebrow}
         </p>
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">
-          Fontes oficiais,{" "}
+          {sectionInfo.title}{" "}
           <em className="italic font-normal" style={{ color: "var(--accent-emerald)" }}>
-            leis e diretrizes
+            {sectionInfo.titleEm}
           </em>
         </h1>
         <p className="text-base leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-          Transcrições literais da legislação brasileira e das diretrizes do Ministério da Educação (MEC), com links
-          diretos para os documentos originais — sem interpretação clínica ou autoral.
+          {sectionInfo.intro}
         </p>
       </div>
+
+      {/* Abas da biblioteca */}
+      <div
+        role="tablist"
+        aria-label="Seções do Conhecimento"
+        className="mt-6 flex gap-6 overflow-x-auto border-b"
+        style={{ borderColor: "var(--border-subtle)" }}
+      >
+        {SECTIONS.map((sec) => {
+          const active = section === sec.key;
+          return (
+            <button
+              key={sec.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => changeSection(sec.key)}
+              className="-mb-px min-h-[48px] shrink-0 whitespace-nowrap border-b-2 px-1 text-sm font-semibold transition-colors sm:text-base"
+              style={{
+                borderColor: active ? "var(--accent-emerald)" : "transparent",
+                color: active ? "var(--text-primary)" : "var(--text-muted)",
+              }}
+            >
+              {sec.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {section !== "leis" && (
+        <>
+          {topics.length > 2 && (
+            <div className="mt-8 flex flex-wrap gap-2">
+              {topics.map((t) => {
+                const active = topic === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTopic(t)}
+                    className="min-h-[44px] rounded-md border px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors"
+                    style={{
+                      backgroundColor: active ? "var(--accent-emerald)" : "transparent",
+                      color: active ? "#FAF7F2" : "var(--text-secondary)",
+                      borderColor: active ? "var(--accent-emerald)" : "var(--border-subtle)",
+                    }}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-8 border-t divide-y" style={{ borderColor: "var(--border-subtle)" }}>
+            {libraryFiltered.map((item) => (
+              <article
+                key={item.id}
+                className="grid gap-4 py-6 md:grid-cols-[150px_1fr_auto] md:items-start md:gap-8"
+                style={{ borderColor: "var(--border-subtle)" }}
+              >
+                <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-emerald)" }}>
+                    {item.topic}
+                  </span>
+                  <span className="font-mono-num text-xs" style={{ color: "var(--text-muted)" }}>
+                    {item.year}
+                  </span>
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <h2 className="font-display text-xl font-semibold leading-snug">{item.title}</h2>
+                  <p className="text-sm font-medium">{item.authors}</p>
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                    {item.summary}
+                  </p>
+                  <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                    {item.venue}
+                  </p>
+                </div>
+
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary inline-flex min-h-[44px] items-center gap-2 self-start px-4 py-2 text-sm font-semibold"
+                >
+                  <span>Ler artigo completo</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <p className="mt-6 max-w-3xl text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+            Os resumos são da associação e não substituem a leitura do original. Os artigos pertencem aos seus autores e
+            periódicos, que os publicam em acesso aberto; por isso apontamos para a fonte em vez de copiar o texto.
+            {section === "teoria" &&
+              " Ainda procuramos, em português e acesso aberto, um texto da própria Linda Silverman sobre assincronia e o artigo de Françoys Gagné com Zenita Guenther."}
+          </p>
+        </>
+      )}
+
+      {section === "leis" && (
+      <>
 
       {/* Category Filter Tabs */}
       <div className="mt-8 flex flex-wrap gap-2">
@@ -132,6 +289,8 @@ export default function ConhecimentoPage() {
           );
         })}
       </div>
+      </>
+      )}
 
       {/* Glossary as 2-column hairline lexicon */}
       <section id="glossario" className="mt-20 border-t pt-12" style={{ borderColor: "var(--border-subtle)" }}>

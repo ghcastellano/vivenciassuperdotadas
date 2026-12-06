@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, SlidersHorizontal, UserPlus } from "lucide-react";
@@ -11,6 +11,7 @@ import {
   type PartnerItem,
 } from "@/lib/professionals-filter";
 import { ProfessionalCard } from "@/components/professionals/ProfessionalCard";
+import { Pagination } from "@/components/Pagination";
 import { ProfessionalRegisterForm } from "@/components/professionals/ProfessionalRegisterForm";
 
 export type { PartnerItem };
@@ -24,7 +25,9 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
   const [specialtyFilter, setSpecialtyFilter] = useState("todas");
   const [serviceFilter, setServiceFilter] = useState("todos");
   const [onlineOnly, setOnlineOnly] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(24);
+  const PAGE_SIZE = 12;
+  const [page, setPage] = useState(1);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -40,6 +43,19 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
       }),
     [partners, queryText, regionFilter, specialtyFilter, serviceFilter, onlineOnly]
   );
+
+  // Qualquer mudança de busca ou filtro volta para a primeira página.
+  useEffect(() => {
+    setPage(1);
+  }, [queryText, regionFilter, specialtyFilter, serviceFilter, onlineOnly]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const goToPage = (next: number) => {
+    setPage(Math.min(Math.max(next, 1), totalPages));
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const hasActiveFilters =
     queryText !== "" ||
@@ -218,6 +234,7 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
           <div className="flex items-center gap-3 text-xs" style={{ color: "var(--text-muted)" }}>
             <span className="font-mono-num">
               {filtered.length} {filtered.length === 1 ? "profissional" : "profissionais"}
+              {totalPages > 1 ? ` · página ${currentPage} de ${totalPages}` : ""}
             </span>
             {hasActiveFilters && (
               <button type="button" onClick={clearFilters} className="min-h-[40px] underline font-semibold" style={{ color: "var(--accent-crimson)" }}>
@@ -242,22 +259,12 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
         </div>
       ) : (
         <>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.slice(0, visibleCount).map((p) => (
+        <div ref={gridRef} className="mt-8 grid scroll-mt-24 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {pageItems.map((p) => (
             <ProfessionalCard key={p.id} partner={p} />
           ))}
         </div>
-        {filtered.length > visibleCount && (
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((c) => c + 24)}
-              className="btn-secondary min-h-[42px] rounded-md px-5 py-2 text-xs sm:text-sm font-semibold"
-            >
-              Carregar mais profissionais ({filtered.length - visibleCount} restantes)
-            </button>
-          </div>
-        )}
+        <Pagination page={currentPage} totalPages={totalPages} onChange={goToPage} label="Páginas de profissionais" />
         </>
       )}
 

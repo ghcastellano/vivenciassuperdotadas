@@ -4,22 +4,24 @@ import { auth } from "@/lib/auth";
 import { query, isDatabaseConfigured } from "@/lib/db";
 import { sendVivenciasEmail } from "@/lib/email";
 import { escapeHtml, sanitizeHttpUrl } from "@/lib/security";
+import { COMMUNITY_PAGE_SIZE, fetchCommunityFeed, fetchInteractionCounts } from "@/lib/community-feed";
 
-export async function GET() {
+export async function GET(req: Request) {
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({ submissions: [] });
+    return NextResponse.json({ submissions: [], hasMore: false, counts: {} });
   }
   try {
-    const rows = await query(
-      `SELECT id, author_name, author_avatar, author_neurodivergences, kind, title, content, external_url, image_url, credits, created_at
-       FROM community_submissions
-       WHERE status = 'approved'
-       ORDER BY created_at DESC`
-    );
-    return NextResponse.json({ submissions: rows });
+    const { searchParams } = new URL(req.url);
+    const feed = await fetchCommunityFeed({
+      offset: Number(searchParams.get("offset") || 0),
+      limit: Number(searchParams.get("limit") || COMMUNITY_PAGE_SIZE),
+      kind: searchParams.get("kind"),
+    });
+    const counts = await fetchInteractionCounts(feed.submissions.map((sub) => sub.id));
+    return NextResponse.json({ ...feed, counts });
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ submissions: [] });
+    return NextResponse.json({ submissions: [], hasMore: false, counts: {} });
   }
 }
 
