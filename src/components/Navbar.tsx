@@ -356,7 +356,7 @@ export function Navbar() {
               href={isLoggedIn ? "/perfil" : "/entrar"}
               aria-label={isLoggedIn ? "Abrir meu perfil" : "Entrar na conta"}
               title={session?.user ? `Logado como ${session.user.name || session.user.email}` : isLoggedIn ? "Abrir meu perfil" : "Entrar ou criar conta"}
-              className={`${isLoggedIn ? "flex" : "hidden sm:flex"} min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-black/5`}
+              className={`hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-black/5`}
               style={{
                 borderColor: isLoggedIn ? "var(--accent-emerald)" : "var(--border-subtle)",
                 backgroundColor: "transparent",

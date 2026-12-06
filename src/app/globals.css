@@ -183,3 +183,26 @@ html.dark .btn-primary {
 .animate-subtle-float {
   animation: subtle-float 7s ease-in-out infinite;
 }
+
+/* Painel administrativo no celular: alvos de toque de 44px e ações em largura confortável */
+@media (max-width: 767px) {
+  .admin-panel button,
+  .admin-panel select,
+  .admin-panel a[href],
+  .admin-panel input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+  }
+
+  .admin-panel button {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  .admin-panel input:not([type="checkbox"]):not([type="radio"]),
+  .admin-panel select,
+  .admin-panel textarea {
+    /* 16px evita o zoom automático do iOS ao focar o campo */
+    font-size: 16px;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Shield, Check, X, Trash2, Plus, Users, Stethoscope, Calendar, Receipt, MessageSquare, Pencil, Table2, LayoutGrid, Search } from "lucide-react";
 
@@ -65,7 +65,34 @@ type AdminTab = "associacoes" | "profissionais" | "comunidade" | "eventos" | "cu
 
 export function AdminClient({ initialData }: { initialData: AdminData }) {
   const [data, setData] = useState<AdminData>(initialData);
-  const [tab, setTab] = useState<AdminTab>("profissionais");
+  // Abre direto onde há decisão esperando: é o que se faz no painel na maior parte das vezes.
+  const [tab, setTab] = useState<AdminTab>(() => {
+    if ((initialData.memberships || []).some((m) => m.membership_status === "pending")) return "associacoes";
+    if (initialData.professionals.some((p) => p.status === "pending")) return "profissionais";
+    if (initialData.submissions.some((sub) => sub.status === "pending")) return "comunidade";
+    return "associacoes";
+  });
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const [successNotice, setSuccessNotice] = useState("");
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    payload: Record<string, unknown>;
+    title: string;
+    body: string;
+    confirmLabel: string;
+  } | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!successNotice) return;
+    const t = setTimeout(() => setSuccessNotice(""), 3500);
+    return () => clearTimeout(t);
+  }, [successNotice]);
   const [actionNotice, setActionNotice] = useState("");
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "table">("table");
@@ -109,7 +136,41 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
     }
   }, []);
 
+  // Ações que tiram acesso, apagam registro ou mudam permissão pedem confirmação antes de gravar.
+  const confirmSpecFor = (payload: Record<string, unknown>) => {
+    const action = String(payload.action || "");
+    const status = String(payload.status || "");
+    if (action === "moderate_membership" && status === "suspended")
+      return { title: "Suspender esta associação?", body: "A pessoa perde o acesso às interações da comunidade até ser reativada.", confirmLabel: "Suspender" };
+    if (action === "moderate_membership" && status === "deleted")
+      return { title: "Inativar esta associação?", body: "O cadastro sai da lista de ativos. Você pode reativar depois.", confirmLabel: "Inativar" };
+    if (action === "moderate_membership" && status === "rejected")
+      return { title: "Recusar esta solicitação?", body: "A pessoa não entra para a associação.", confirmLabel: "Recusar" };
+    if (action === "moderate_professional" && status === "rejected")
+      return { title: "Recusar ou remover este profissional?", body: "Ele deixa de aparecer no diretório público.", confirmLabel: "Confirmar" };
+    if (action === "moderate_submission" && status === "rejected")
+      return { title: "Recusar ou retirar esta publicação?", body: "Ela deixa de aparecer na comunidade.", confirmLabel: "Confirmar" };
+    if (action === "delete_event")
+      return { title: "Excluir este evento?", body: "Esta ação não pode ser desfeita.", confirmLabel: "Excluir" };
+    if (action === "delete_expense")
+      return { title: "Excluir este custo?", body: "O lançamento some do Portal de Transparência. Não pode ser desfeito.", confirmLabel: "Excluir" };
+    if (action === "set_user_role")
+      return payload.role === "admin"
+        ? { title: "Dar acesso de administrador?", body: `${String(payload.email)} poderá aprovar, recusar e excluir tudo neste painel.`, confirmLabel: "Tornar admin" }
+        : { title: "Remover acesso de administrador?", body: `${String(payload.email)} volta a ser membro comum.`, confirmLabel: "Remover admin" };
+    return null;
+  };
+
   const act = async (payload: Record<string, unknown>) => {
+    const spec = confirmSpecFor(payload);
+    if (spec) {
+      setPendingConfirm({ payload, ...spec });
+      return;
+    }
+    await runAct(payload);
+  };
+
+  const runAct = async (payload: Record<string, unknown>) => {
     setActionNotice("");
     const res = await fetch("/api/admin", {
       method: "POST",
@@ -133,7 +194,13 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         markRoutesDirty(["/apoie"]);
       }
     }
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      setActionNotice(errData.error || "Não foi possível concluir a ação. Tente novamente.");
+      return;
+    }
     await load();
+    setSuccessNotice("Alteração salva.");
   };
 
   const pendingProfs = data.professionals.filter((p) => p.status === "pending");
@@ -150,7 +217,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         .filter(Boolean)
         .some((v) => v.toLowerCase().includes(qLower));
     return matchesStatus && matchesQ;
-  });
+  }).sort((a, b) => Number(b.membership_status === "pending") - Number(a.membership_status === "pending"));
 
   const filteredProfs = data.professionals.filter((p) => {
     const matchesStatus = statusFilter === "all" || p.status === statusFilter;
@@ -160,7 +227,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         .filter(Boolean)
         .some((v) => v.toLowerCase().includes(qLower));
     return matchesStatus && matchesQ;
-  });
+  }).sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
 
   const filteredSubmissions = data.submissions.filter((s) => {
     const matchesStatus = statusFilter === "all" || s.status === statusFilter;
@@ -171,7 +238,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         .filter(Boolean)
         .some((v) => v.toLowerCase().includes(qLower));
     return matchesStatus && matchesKind && matchesQ;
-  });
+  }).sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
 
   const nowMs = Date.now();
   const filteredEvents = data.events.filter((ev) => {
@@ -221,6 +288,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
     return matchesRole && matchesQ;
   });
 
+  const effectiveView = isMobile ? "cards" : viewMode;
   const pagedMembers = paginate(filteredMembers);
   const pagedProfs = paginate(filteredProfs);
   const pagedSubmissions = paginate(filteredSubmissions);
@@ -264,14 +332,14 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8 lg:px-10 space-y-8">
+    <div className="admin-panel mx-auto max-w-[1400px] px-4 py-6 sm:px-8 sm:py-10 lg:px-10 space-y-5 sm:space-y-8">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-6" style={{ borderColor: "var(--border-subtle)" }}>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4 sm:pb-6" style={{ borderColor: "var(--border-subtle)" }}>
         <div>
           <p className="font-mono-num text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--accent-emerald)" }}>
             Gestão da Associação
           </p>
-          <h1 className="font-display text-3xl font-semibold">Painel Administrativo</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold">Painel Administrativo</h1>
         </div>
       </div>
 
@@ -286,7 +354,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
       )}
 
       {/* KPI Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
           <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-muted)" }}>
             <span>Associados Ativos</span>
@@ -338,21 +406,28 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b pb-3" style={{ borderColor: "var(--border-subtle)" }}>
+      {/* Navigation Tabs — no celular: faixa única rolável, fixa sob o cabeçalho */}
+      <div
+        className="sticky top-16 z-30 -mx-4 flex gap-2 overflow-x-auto border-b px-4 py-2.5 sm:static sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-3 sm:pt-0"
+        style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}
+        role="tablist"
+        aria-label="Seções do painel"
+      >
         {(
           [
-            ["associacoes", `Associações (${(data.memberships || []).length})`],
-            ["profissionais", `Profissionais (${data.professionals.length})`],
-            ["comunidade", `Comunidade (${data.submissions.length})`],
-            ["eventos", `Eventos (${data.events.length})`],
-            ["custos", `Transparência & Custos (${data.expenses.length})`],
-            ["admins", `Admins & Membros (${mergedAccounts.length})`],
+            ["associacoes", "Associações", (data.memberships || []).length, pendingMembers.length],
+            ["profissionais", "Profissionais", data.professionals.length, pendingProfs.length],
+            ["comunidade", "Comunidade", data.submissions.length, pendingSubs.length],
+            ["eventos", "Eventos", data.events.length, 0],
+            ["custos", "Custos", data.expenses.length, 0],
+            ["admins", "Contas", mergedAccounts.length, 0],
           ] as const
-        ).map(([key, label]) => (
+        ).map(([key, label, total, pending]) => (
           <button
             key={key}
             type="button"
+            role="tab"
+            aria-selected={tab === key}
             onClick={() => {
               setTab(key);
               setStatusFilter("all");
@@ -360,15 +435,27 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
               setEventFilter("all");
               setExpenseCatFilter("all");
               setRoleFilter("all");
+              setSearchQuery("");
               setPage(1);
             }}
-            className="min-h-[40px] rounded-md px-4 py-2 text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors"
             style={{
               backgroundColor: tab === key ? "var(--accent-emerald)" : "var(--bg-surface)",
               color: tab === key ? "#FFFFFF" : "var(--text-primary)",
             }}
           >
-            {label}
+            <span>{label}</span>
+            {pending > 0 ? (
+              <span
+                className="font-mono-num inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+                style={{ backgroundColor: "var(--accent-crimson)", color: "#FFFFFF" }}
+                aria-label={`${pending} pendentes`}
+              >
+                {pending}
+              </span>
+            ) : (
+              <span className="font-mono-num text-xs font-normal opacity-70">{total}</span>
+            )}
           </button>
         ))}
       </div>
@@ -416,7 +503,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
           </select>
 
           <div
-            className="inline-flex rounded-xl border p-1"
+            className="hidden rounded-xl border p-1 md:inline-flex"
             style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-card)" }}
           >
             <button
@@ -454,7 +541,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
             <div className="rounded-xl border p-8 text-center text-sm" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)", color: "var(--text-muted)" }}>
               Nenhuma solicitação encontrada para os filtros selecionados.
             </div>
-          ) : viewMode === "table" ? (
+          ) : effectiveView === "table" ? (
             <div
               className="overflow-x-auto rounded-xl border"
               style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
@@ -601,7 +688,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
                           className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold text-white"
                           style={{ backgroundColor: "var(--accent-emerald)" }}
                         >
-                          <Check className="h-3.5 w-3.5" /> Aprovar Associado
+                          <Check className="h-3.5 w-3.5" /> Aprovar
                         </button>
                         <button
                           type="button"
@@ -657,7 +744,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
             <div className="rounded-xl border p-8 text-center text-sm" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)", color: "var(--text-muted)" }}>
               Nenhum profissional encontrado para os filtros selecionados.
             </div>
-          ) : viewMode === "table" ? (
+          ) : effectiveView === "table" ? (
             <div
               className="overflow-x-auto rounded-xl border"
               style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
@@ -1305,6 +1392,68 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
             </button>
           </form>
         </section>
+      )}
+
+      {successNotice && (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-sm items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-lg"
+          style={{ backgroundColor: "var(--accent-emerald)", color: "#FFFFFF" }}
+        >
+          <Check className="h-4 w-4 shrink-0" />
+          <span>{successNotice}</span>
+        </div>
+      )}
+
+      {/* Confirmação de ações sensíveis: folha inferior no celular, diálogo central no desktop */}
+      {pendingConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onClick={() => !confirming && setPendingConfirm(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="admin-confirm-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full space-y-4 rounded-t-2xl border p-5 pb-8 sm:max-w-sm sm:rounded-xl sm:pb-5"
+            style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
+          >
+            <div className="space-y-1.5">
+              <h2 id="admin-confirm-title" className="font-display text-xl font-semibold">
+                {pendingConfirm.title}
+              </h2>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                {pendingConfirm.body}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row-reverse">
+              <button
+                type="button"
+                disabled={confirming}
+                onClick={async () => {
+                  setConfirming(true);
+                  await runAct(pendingConfirm.payload);
+                  setConfirming(false);
+                  setPendingConfirm(null);
+                }}
+                className="min-h-[48px] flex-1 rounded-md px-4 text-sm font-semibold text-white disabled:opacity-60"
+                style={{ backgroundColor: "var(--accent-crimson)" }}
+              >
+                {confirming ? "Salvando..." : pendingConfirm.confirmLabel}
+              </button>
+              <button
+                type="button"
+                autoFocus
+                disabled={confirming}
+                onClick={() => setPendingConfirm(null)}
+                className="btn-secondary min-h-[48px] flex-1 px-4 text-sm font-semibold"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Modal de Edição de Profissional */}
