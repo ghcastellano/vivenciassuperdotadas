@@ -227,7 +227,7 @@ export function CommunityInteractionsModal({
       onClick={onClose}
     >
       <div
-        className="flex w-full sm:max-w-lg max-h-[85vh] flex-col rounded-t-2xl sm:rounded-2xl border shadow-2xl overflow-hidden"
+        className="flex w-full sm:max-w-lg max-h-[85vh] flex-col rounded-t-2xl sm:rounded-xl border shadow-2xl overflow-hidden"
         style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -336,7 +336,7 @@ export function CommunityInteractionsModal({
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="truncate text-xs font-semibold">{c.user_name}</span>
-                          <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                          <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                             {formatRelativeTime(c.created_at)}
                             {c.updated_at ? " · editado" : ""}
                           </span>
@@ -446,7 +446,10 @@ export function CommunityInteractionsModal({
           ) : (
             <div className="flex items-center justify-between gap-2 text-xs">
               <span style={{ color: "var(--text-muted)" }}>Entre na sua conta para curtir ou comentar.</span>
-              <Link href="/entrar" className="font-semibold underline" style={{ color: "var(--accent-emerald)" }}>
+              <Link
+                href="/entrar?callbackUrl=/comunidade"
+                className="btn-primary inline-flex min-h-[40px] items-center rounded-md px-4 text-xs font-semibold"
+              >
                 Entrar
               </Link>
             </div>

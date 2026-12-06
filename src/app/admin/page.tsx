@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { AdminMillenniumGate } from "@/components/editorial/AdminMillenniumGate";
 import { AdminClient, type AdminData } from "./AdminClient";
+
+export const metadata: Metadata = {
+  title: "Área Administrativa",
+  robots: { index: false },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -58,7 +58,7 @@ export function BotanicalSpecimenFrame() {
       >
         {/* Top plate metadata */}
         <div
-          className="mb-3 flex items-center justify-between border-b pb-2 font-mono-num text-[10px] uppercase tracking-widest"
+          className="mb-3 flex items-center justify-between border-b pb-2 font-mono-num text-[11px] uppercase tracking-widest"
           style={{ borderColor: "var(--border-subtle)", color: "var(--text-muted)" }}
         >
           <span>Prancha 01 · Obra Fundadora</span>
@@ -68,7 +68,7 @@ export function BotanicalSpecimenFrame() {
         {/* Artwork with clean interactive markers */}
         <div className="relative aspect-[3/4] w-full overflow-hidden border" style={{ borderColor: "var(--border-subtle)" }}>
           <Image
-            src="/images/logo-vivencias.jpg"
+            src="/images/logo-vivencias.webp"
             alt="Pintura original da Associação Vivências Superdotadas: flor carmesim com miolo espiral esmeralda, borboleta e folhas com infinito"
             fill
             priority
@@ -103,7 +103,7 @@ export function BotanicalSpecimenFrame() {
         {/* Curatorial legend strip */}
         <div className="mt-3 min-h-[76px] border-t pt-3" style={{ borderColor: "var(--border-subtle)" }}>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-num text-[10px] uppercase tracking-wider" style={{ color: "var(--accent-emerald)" }}>
+            <span className="font-mono-num text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-emerald)" }}>
               0{current.num} · {current.title}
             </span>
             <div className="flex gap-1">

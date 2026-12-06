@@ -31,8 +31,8 @@
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-mono: var(--font-jetbrains), monospace;
   --base-font-size: 16px;
-  --radius-btn: 4px;
-  --radius-card: 6px;
+  --radius-btn: 6px;
+  --radius-card: 12px;
 }
 
 html.dark {
@@ -120,7 +120,7 @@ html[data-focus-mode="true"] footer:focus-within {
   opacity: 1;
 }
 
-/* Standardized editorial surfaces & button hierarchy (4px crisp corners) */
+/* Standardized editorial surfaces & button hierarchy (6px buttons, 12px cards) */
 .editorial-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);

@@ -1,17 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Link2, MessageSquareQuote, MessageCircle, ExternalLink, CheckCircle2, Users, Heart, Headphones } from "lucide-react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import type { AvatarConfig } from "@/lib/avatar";
 import { ImageCurtainReveal } from "@/components/EditorialEffects";
-import {
-  CommunityInteractionsModal,
-  type CommentItem,
-  type LikeUserItem,
-} from "@/components/CommunityInteractionsModal";
+import type { CommentItem, LikeUserItem } from "@/components/CommunityInteractionsModal";
+
+const CommunityInteractionsModal = dynamic(
+  () => import("@/components/CommunityInteractionsModal").then((m) => m.CommunityInteractionsModal),
+  { ssr: false }
+);
 
 export interface MemberAvatarCard {
   id: string;
@@ -45,7 +47,13 @@ export function ComunidadeClient({
   activeMembersCount?: number;
   initialInteractions?: Record<string, { likes: LikeUserItem[]; comments: CommentItem[] }>;
 }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const isLoggedIn = Boolean(session?.user);
+  const goToLogin = useCallback(
+    (returnTo: string) => router.push(`/entrar?callbackUrl=${encodeURIComponent(returnTo)}`),
+    [router]
+  );
   const [submissions] = useState<CommunitySubmissionItem[]>(initialSubmissions);
   const [kindFilter, setKindFilter] = useState("todos");
   const [visibleCount, setVisibleCount] = useState(24);
@@ -121,9 +129,26 @@ export function ComunidadeClient({
     []
   );
 
+  // Volta do login com ?enviar=1: abre o formulário direto, sem novo clique.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("enviar") !== "1") return;
+    setFormOpen(true);
+    window.history.replaceState(null, "", "/comunidade");
+  }, [status]);
+
+  const handleOpenForm = () => {
+    if (!isLoggedIn) {
+      goToLogin("/comunidade?enviar=1");
+      return;
+    }
+    setFormOpen((v) => !v);
+  };
+
   const toggleLike = async (submission: CommunitySubmissionItem) => {
-    if (!session?.user) {
-      setModalState({ submission, tab: "likes" });
+    if (!isLoggedIn) {
+      goToLogin("/comunidade");
       return;
     }
     const wasLiked = likedIds.has(submission.id);
@@ -175,7 +200,12 @@ export function ComunidadeClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      // Sessão expirou durante a escrita: o rascunho continua na tela.
+      setError("Sua sessão expirou. Entre novamente em outra aba e reenvie — seu texto foi mantido aqui.");
+      return;
+    }
     if (!res.ok) {
       setError(data.error || "Erro ao enviar.");
       return;
@@ -217,17 +247,17 @@ export function ComunidadeClient({
           </a>
           <button
             type="button"
-            onClick={() => setFormOpen((v) => !v)}
+            onClick={handleOpenForm}
             className="btn-primary min-h-[44px] rounded-md px-5 py-2.5 text-sm font-semibold"
           >
-            {formOpen ? "Fechar envio" : "Enviar arte, link ou relato"}
+            {formOpen ? "Fechar envio" : isLoggedIn ? "Enviar arte, link ou relato" : "Entrar para publicar"}
           </button>
         </div>
       </div>
 
       {message && (
         <div
-          className="mt-6 flex items-center gap-2 rounded-2xl border p-4 text-sm"
+          className="mt-6 flex items-center gap-2 rounded-xl border p-4 text-sm"
           style={{ borderColor: "var(--accent-emerald)", backgroundColor: "var(--bg-surface)" }}
         >
           <CheckCircle2 className="h-5 w-5" style={{ color: "var(--accent-emerald)" }} />
@@ -238,14 +268,14 @@ export function ComunidadeClient({
       {formOpen && (
         <form
           onSubmit={submit}
-          className="mt-8 space-y-4 rounded-2xl border p-6"
+          className="mt-8 space-y-4 rounded-xl border p-6"
           style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-xl font-semibold">Nova contribuição (moderada pelos admins)</h2>
-            <Link href="/entrar" className="text-xs font-semibold underline" style={{ color: "var(--accent-emerald)" }}>
-              Precisa estar logado(a) · Entrar com Google ou E-mail
-            </Link>
+          <div>
+            <h2 className="font-display text-xl font-semibold">Nova contribuição</h2>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
+              Toda publicação passa pela moderação antes de ir ao ar.
+            </p>
           </div>
 
           {error && (
@@ -352,7 +382,7 @@ export function ComunidadeClient({
 
       {filtered.length === 0 ? (
         <div
-          className="mt-6 rounded-2xl border p-8 text-center text-sm"
+          className="mt-6 rounded-xl border p-8 text-center text-sm"
           style={{
             backgroundColor: "var(--bg-card)",
             borderColor: "var(--border-subtle)",
@@ -363,7 +393,7 @@ export function ComunidadeClient({
         </div>
       ) : (
         <>
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className={`mt-6 grid gap-6 md:grid-cols-2 ${filtered.length >= 3 ? "lg:grid-cols-3" : ""}`}>
         {filtered.slice(0, visibleCount).map((s) => {
           const postCounts = counts[s.id] || { likes: 0, comments: 0 };
           const isLiked = likedIds.has(s.id);
@@ -372,7 +402,7 @@ export function ComunidadeClient({
           <article
             key={s.id}
             id={`post-${s.id}`}
-            className={`editorial-card min-w-0 rounded-2xl p-5 flex flex-col justify-between transition-shadow ${
+            className={`editorial-card min-w-0 rounded-xl p-5 flex flex-col justify-between transition-shadow ${
               isHighlighted ? "ring-2 ring-[#18492D]" : ""
             }`}
           >
@@ -425,7 +455,7 @@ export function ComunidadeClient({
                       type="button"
                       onClick={() => toggleLike(s)}
                       aria-label={isLiked ? "Descurtir" : "Curtir"}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full transition-transform active:scale-125 hover:bg-black/5"
+                      className="inline-flex h-11 w-11 -ml-2.5 items-center justify-center rounded-full transition-transform active:scale-125 hover:bg-black/5"
                       style={{ color: isLiked ? "#BD4626" : "var(--text-secondary)" }}
                     >
                       <Heart className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`} />
@@ -434,7 +464,7 @@ export function ComunidadeClient({
                       type="button"
                       onClick={() => setModalState({ submission: s, tab: "likes" })}
                       aria-label="Ver quem curtiu"
-                      className="min-w-[16px] text-xs font-semibold hover:underline"
+                      className="min-h-[44px] min-w-[24px] text-xs font-semibold hover:underline"
                       style={{ color: postCounts.likes > 0 ? "var(--text-primary)" : "var(--text-muted)" }}
                     >
                       {postCounts.likes}
@@ -445,7 +475,7 @@ export function ComunidadeClient({
                     type="button"
                     onClick={() => setModalState({ submission: s, tab: "comments" })}
                     aria-label="Abrir comentários"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors hover:bg-black/5"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors hover:bg-black/5"
                     style={{ color: postCounts.comments > 0 ? "var(--text-primary)" : "var(--text-muted)" }}
                   >
                     <MessageCircle className="h-4 w-4" />
@@ -458,7 +488,7 @@ export function ComunidadeClient({
                     href={s.external_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold underline"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold underline"
                     style={{ color: "var(--accent-emerald)" }}
                   >
                     Abrir <ExternalLink className="h-3 w-3" />

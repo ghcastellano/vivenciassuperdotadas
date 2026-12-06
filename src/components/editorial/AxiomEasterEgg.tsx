@@ -55,7 +55,7 @@ export function AxiomEasterEgg() {
           setOpen(true);
         }}
         title="Identidade de Euler & Transfinitos — clique ou pressione Shift + ?"
-        className="font-mono-num text-[10px] tracking-wider opacity-45 hover:opacity-90 transition-opacity select-none"
+        className="font-mono-num text-[11px] tracking-wider opacity-70 hover:opacity-90 transition-opacity select-none"
         style={{ color: "var(--text-muted)" }}
       >
         e^(iπ) + 1 = 0 · ℵ₀ · № 137
@@ -67,7 +67,7 @@ export function AxiomEasterEgg() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-xl border p-6 shadow-2xl space-y-4"
             style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
             onClick={(e) => e.stopPropagation()}
           >

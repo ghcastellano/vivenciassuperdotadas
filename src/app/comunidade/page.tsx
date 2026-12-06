@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { ComunidadeClient, type CommunitySubmissionItem, type MemberAvatarCard } from "./ComunidadeClient";
 import type { CommentItem, LikeUserItem } from "@/components/CommunityInteractionsModal";
+
+export const metadata: Metadata = {
+  title: "Comunidade",
+  description: "Relatos em primeira pessoa, artes, criações e links de conhecimento de pessoas com AH/SD e dupla excepcionalidade.",
+  alternates: { canonical: "/comunidade" },
+};
 
 export const revalidate = 60;
 

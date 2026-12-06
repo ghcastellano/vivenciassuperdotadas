@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { ProfissionaisClient, type PartnerItem } from "./ProfissionaisClient";
+
+export const metadata: Metadata = {
+  title: "Profissionais Especializados em AH/SD",
+  description: "Diretório de psicólogos, neuropsicólogos e psicopedagogos que avaliam e acompanham pessoas com Altas Habilidades/Superdotação.",
+  alternates: { canonical: "/profissionais" },
+};
 
 export const revalidate = 30;
 

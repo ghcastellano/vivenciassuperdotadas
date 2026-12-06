@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, UserPlus } from "lucide-react";
+import { CheckCircle2, SlidersHorizontal, UserPlus } from "lucide-react";
 import {
   filterProfessionals,
   REGIONS,
@@ -26,6 +26,7 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(24);
   const [formOpen, setFormOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const filtered = useMemo(
@@ -46,6 +47,12 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
     specialtyFilter !== "todas" ||
     serviceFilter !== "todos" ||
     onlineOnly;
+
+  const activeFilterCount =
+    Number(regionFilter !== "Todas") +
+    Number(specialtyFilter !== "todas") +
+    Number(serviceFilter !== "todos") +
+    Number(onlineOnly);
 
   const clearFilters = () => {
     setQueryText("");
@@ -129,14 +136,28 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
             value={queryText}
             onChange={(e) => setQueryText(e.target.value)}
             aria-label="Buscar profissionais"
-            className="min-h-[44px] flex-1 min-w-[240px] rounded border px-4 text-sm"
+            className="min-h-[44px] flex-1 min-w-[200px] rounded-md border px-4 text-sm"
             style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-card)" }}
           />
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-expanded={filtersOpen}
+            aria-controls="filtros-profissionais"
+            className="btn-secondary inline-flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold md:hidden"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
+          </button>
+          <div
+            id="filtros-profissionais"
+            className={`${filtersOpen ? "flex" : "hidden"} w-full flex-wrap items-center gap-3 md:flex md:w-auto`}
+          >
           <select
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value)}
             aria-label="Filtrar por região"
-            className="min-h-[44px] rounded border px-3.5 text-sm"
+            className="min-h-[44px] flex-1 rounded-md border px-3.5 text-sm md:flex-none"
             style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-card)" }}
           >
             {REGIONS.map((reg) => (
@@ -149,7 +170,7 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
             value={serviceFilter}
             onChange={(e) => setServiceFilter(e.target.value)}
             aria-label="Filtrar por tipo de atuação"
-            className="min-h-[44px] rounded border px-3.5 text-sm"
+            className="min-h-[44px] flex-1 rounded-md border px-3.5 text-sm md:flex-none"
             style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-card)" }}
           >
             <option value="todos">Atuação: Todas</option>
@@ -158,21 +179,22 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
             <option value="ambos">Avaliação e Acompanhamento</option>
           </select>
           <label
-            className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded border px-3.5 text-sm"
+            className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border px-3.5 text-sm"
             style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-card)" }}
           >
             <input
               type="checkbox"
               checked={onlineOnly}
               onChange={(e) => setOnlineOnly(e.target.checked)}
-              className="h-4 w-4"
+              className="h-5 w-5"
             />
             <span>Atendimento Online</span>
           </label>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
+          <div className={`${filtersOpen ? "flex" : "hidden"} flex-wrap gap-2 md:flex`}>
             {SPECIALTY_FILTERS.map((spec) => {
               const active = specialtyFilter === spec.key;
               return (
@@ -180,7 +202,7 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
                   key={spec.key}
                   type="button"
                   onClick={() => setSpecialtyFilter(spec.key)}
-                  className="min-h-[36px] rounded border px-3 py-1 text-xs font-semibold transition-colors"
+                  className="min-h-[40px] rounded-md border px-3 py-1 text-xs font-semibold transition-colors"
                   style={{
                     borderColor: active ? "var(--accent-emerald)" : "var(--border-subtle)",
                     backgroundColor: active ? "var(--accent-emerald)" : "var(--bg-card)",
@@ -198,7 +220,7 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
               {filtered.length} {filtered.length === 1 ? "profissional" : "profissionais"}
             </span>
             {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="underline font-semibold" style={{ color: "var(--accent-crimson)" }}>
+              <button type="button" onClick={clearFilters} className="min-h-[40px] underline font-semibold" style={{ color: "var(--accent-crimson)" }}>
                 Limpar filtros
               </button>
             )}
@@ -241,7 +263,7 @@ export function ProfissionaisClient({ initialPartners }: { initialPartners: Part
 
       {/* Convite dedicado para profissionais após a grade */}
       <section
-        className="mt-14 rounded-2xl border p-6 sm:p-8 flex flex-col justify-between gap-6 md:flex-row md:items-center"
+        className="mt-14 rounded-xl border p-6 sm:p-8 flex flex-col justify-between gap-6 md:flex-row md:items-center"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
       >
         <div className="max-w-xl space-y-1.5">

@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { ExternalLink, MapPin } from "lucide-react";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { ImageCurtainReveal } from "@/components/EditorialEffects";
+
+export const metadata: Metadata = {
+  title: "Eventos",
+  description: "Encontros, rodas de conversa e eventos abertos da Associação Vivências Superdotadas.",
+  alternates: { canonical: "/eventos" },
+};
 
 export const revalidate = 60;
 
@@ -44,7 +51,7 @@ export default async function EventosPage() {
 
       {events.length === 0 ? (
         <div
-          className="mt-8 rounded-2xl border p-10 text-center text-sm"
+          className="mt-8 rounded-xl border p-10 text-center text-sm"
           style={{
             backgroundColor: "var(--bg-card)",
             borderColor: "var(--border-subtle)",
@@ -56,11 +63,11 @@ export default async function EventosPage() {
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {events.map((ev) => (
-            <article key={ev.id} className="editorial-card overflow-hidden rounded-2xl flex flex-col justify-between">
+            <article key={ev.id} className="editorial-card overflow-hidden rounded-xl flex flex-col justify-between">
               <div>
                 <div className="aspect-[16/9] w-full overflow-hidden bg-black/5">
                   <ImageCurtainReveal
-                    src={ev.image_url || "/images/logo-vivencias.jpg"}
+                    src={ev.image_url || "/images/logo-vivencias.webp"}
                     alt={ev.title}
                     className="h-full w-full object-cover"
                   />

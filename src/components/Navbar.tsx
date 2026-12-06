@@ -134,7 +134,7 @@ export function Navbar() {
             className="flex min-h-[44px] shrink-0 items-center gap-2.5"
             style={{ color: "var(--text-primary)" }}
           >
-            <BrandMark size={30} />
+            <BrandMark size={30} priority />
             <span className="font-display text-[15px] sm:text-[17px] font-semibold tracking-tight whitespace-nowrap">
               Vivências Superdotadas
             </span>
@@ -178,14 +178,14 @@ export function Navbar() {
                 aria-expanded={sensoryOpen}
                 aria-label="Abrir calibração sensorial e tipográfica"
                 title="Conforto Sensorial"
-                className="flex min-h-[38px] sm:min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-black/5"
+                className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-black/5"
                 style={{
                   borderColor: sensoryOpen ? "var(--accent-emerald)" : "var(--border-subtle)",
                   backgroundColor: "transparent",
                   color: "var(--text-secondary)",
                 }}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--accent-emerald)" }} />
+                <SlidersHorizontal className="h-4 w-4 shrink-0" style={{ color: "var(--accent-emerald)" }} />
                 <span className="hidden 2xl:inline">Sensorial</span>
               </button>
 
@@ -201,7 +201,7 @@ export function Navbar() {
                 >
                   <div className="mb-3 flex items-center justify-between border-b pb-2.5" style={{ borderColor: "var(--border-subtle)" }}>
                     <div>
-                      <span className="font-mono-num text-[10px] uppercase tracking-wider block" style={{ color: "var(--accent-emerald)" }}>
+                      <span className="font-mono-num text-[11px] uppercase tracking-wider block" style={{ color: "var(--accent-emerald)" }}>
                         Calibração de Leitura
                       </span>
                       <span className="font-display text-sm font-semibold">Conforto Sensorial</span>
@@ -209,7 +209,7 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={() => setSensoryOpen(false)}
-                      className="rounded-md p-1 hover:bg-black/5"
+                      className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-black/5"
                       aria-label="Fechar calibração sensorial"
                     >
                       <X className="h-4 w-4" />
@@ -226,7 +226,7 @@ export function Navbar() {
                         <button
                           type="button"
                           onClick={() => setTheme("light")}
-                          className="rounded-md px-2.5 py-1 font-medium transition-colors"
+                          className="min-h-[36px] rounded-md px-3 py-1 font-medium transition-colors"
                           style={{
                             backgroundColor: theme === "light" ? "var(--bg-surface)" : "transparent",
                             color: theme === "light" ? "var(--text-primary)" : "var(--text-muted)",
@@ -237,7 +237,7 @@ export function Navbar() {
                         <button
                           type="button"
                           onClick={() => setTheme("dark")}
-                          className="rounded-md px-2.5 py-1 font-medium transition-colors"
+                          className="min-h-[36px] rounded-md px-3 py-1 font-medium transition-colors"
                           style={{
                             backgroundColor: theme === "dark" ? "var(--bg-surface)" : "transparent",
                             color: theme === "dark" ? "var(--text-primary)" : "var(--text-muted)",
@@ -257,7 +257,7 @@ export function Navbar() {
                         <button
                           type="button"
                           onClick={() => setFont("atkinson")}
-                          className="rounded-md px-2.5 py-1 font-medium transition-colors"
+                          className="min-h-[36px] rounded-md px-3 py-1 font-medium transition-colors"
                           style={{
                             backgroundColor: font === "atkinson" ? "var(--bg-surface)" : "transparent",
                             color: font === "atkinson" ? "var(--text-primary)" : "var(--text-muted)",
@@ -268,7 +268,7 @@ export function Navbar() {
                         <button
                           type="button"
                           onClick={() => setFont("lexend")}
-                          className="rounded-md px-2.5 py-1 font-medium transition-colors"
+                          className="min-h-[36px] rounded-md px-3 py-1 font-medium transition-colors"
                           style={{
                             backgroundColor: font === "lexend" ? "var(--bg-surface)" : "transparent",
                             color: font === "lexend" ? "var(--text-primary)" : "var(--text-muted)",
@@ -287,7 +287,7 @@ export function Navbar() {
                             key={s}
                             type="button"
                             onClick={() => setTextScale(s)}
-                            className="rounded-md px-2.5 py-1 font-medium transition-colors"
+                            className="min-h-[36px] rounded-md px-3 py-1 font-medium transition-colors"
                             style={{
                               backgroundColor: textScale === s ? "var(--bg-surface)" : "transparent",
                               color: textScale === s ? "var(--text-primary)" : "var(--text-muted)",
@@ -318,7 +318,7 @@ export function Navbar() {
                             <Eye className="h-3.5 w-3.5" />
                             Modo Foco
                           </span>
-                          <span className="block text-[10px]" style={{ color: "var(--text-muted)" }}>
+                          <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
                             Atenua menus e oculta distrações visuais
                           </span>
                         </div>
@@ -345,7 +345,7 @@ export function Navbar() {
 
             <Link
               href="/associe-se"
-              className="btn-primary hidden sm:inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded px-4 py-1.5 text-xs sm:text-sm font-semibold"
+              className="btn-primary hidden sm:inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-4 py-1.5 text-sm font-semibold"
             >
               {isLoggedIn ? "Meu Avatar" : "Associe-se"}
             </Link>
@@ -356,14 +356,14 @@ export function Navbar() {
               href={isLoggedIn ? "/perfil" : "/entrar"}
               aria-label={isLoggedIn ? "Abrir meu perfil" : "Entrar na conta"}
               title={session?.user ? `Logado como ${session.user.name || session.user.email}` : isLoggedIn ? "Abrir meu perfil" : "Entrar ou criar conta"}
-              className="flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded border px-2.5 text-xs font-medium transition-colors hover:bg-black/5"
+              className={`${isLoggedIn ? "flex" : "hidden sm:flex"} min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-black/5`}
               style={{
                 borderColor: isLoggedIn ? "var(--accent-emerald)" : "var(--border-subtle)",
                 backgroundColor: "transparent",
                 color: "var(--text-primary)",
               }}
             >
-              <User className="h-3.5 w-3.5" style={{ color: isLoggedIn ? "var(--accent-emerald)" : "var(--text-secondary)" }} />
+              <User className="h-4 w-4" style={{ color: isLoggedIn ? "var(--accent-emerald)" : "var(--text-secondary)" }} />
               <span className="hidden sm:inline max-w-[96px] truncate">
                 {status === "loading" && !hintName ? "..." : isLoggedIn ? displayFirstName : "Entrar"}
               </span>
@@ -373,10 +373,11 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
-              className="flex xl:hidden min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] items-center justify-center rounded-md border"
+              aria-expanded={mobileOpen}
+              className="flex xl:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-md border"
               style={{ borderColor: "var(--border-subtle)", backgroundColor: "transparent" }}
             >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>

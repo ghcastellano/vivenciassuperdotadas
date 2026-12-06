@@ -196,7 +196,7 @@ export function PhotoAvatarEditorModal({
       onClick={onClose}
     >
       <div
-        className="flex w-full sm:max-w-2xl max-h-[92vh] flex-col rounded-t-2xl sm:rounded-2xl border shadow-2xl overflow-hidden"
+        className="flex w-full sm:max-w-2xl max-h-[92vh] flex-col rounded-t-2xl sm:rounded-xl border shadow-2xl overflow-hidden"
         style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -245,7 +245,7 @@ export function PhotoAvatarEditorModal({
                 handleFile(e.dataTransfer.files?.[0]);
               }}
               onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors"
+              className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors"
               style={{
                 borderColor: dragOver ? "var(--accent-emerald)" : "var(--border-subtle)",
                 backgroundColor: dragOver ? "rgba(24, 73, 45, 0.06)" : "var(--bg-surface)",

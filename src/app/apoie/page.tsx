@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { HeartHandshake, Receipt, Server, Landmark, TrendingUp, ExternalLink } from "lucide-react";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { formatBRL } from "@/lib/format";
+
+export const metadata: Metadata = {
+  title: "Apoie · Portal de Transparência",
+  description: "Apoie a associação e acompanhe cada real que entra e sai no Portal de Transparência.",
+  alternates: { canonical: "/apoie" },
+};
 
 export const revalidate = 60;
 
@@ -117,7 +124,7 @@ export default async function ApoiePage() {
       <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
         {/* Official APOIA.se Card */}
         <section
-          className="rounded-2xl border p-6 sm:p-8 space-y-5"
+          className="rounded-xl border p-6 sm:p-8 space-y-5"
           style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
         >
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-crimson)" }}>
@@ -173,7 +180,7 @@ export default async function ApoiePage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
+            <div className="rounded-xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
               <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-muted)" }}>
                 <span>Entradas em Doações</span>
                 <TrendingUp className="h-4 w-4" style={{ color: "var(--accent-emerald)" }} />
@@ -183,7 +190,7 @@ export default async function ApoiePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
+            <div className="rounded-xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
               <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-muted)" }}>
                 <span>Entradas da Lojinha (Mercado Pago)</span>
                 <Receipt className="h-4 w-4" style={{ color: "var(--accent-amber)" }} />
@@ -193,7 +200,7 @@ export default async function ApoiePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
+            <div className="rounded-xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
               <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-muted)" }}>
                 <span>Impostos & Taxas</span>
                 <Landmark className="h-4 w-4" style={{ color: "var(--accent-crimson)" }} />
@@ -203,7 +210,7 @@ export default async function ApoiePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
+            <div className="rounded-xl border p-5" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
               <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-muted)" }}>
                 <span>Infraestrutura, Domínio & Outros</span>
                 <Server className="h-4 w-4" />
@@ -218,7 +225,7 @@ export default async function ApoiePage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border p-5" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
+          <div className="rounded-xl border p-5" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">Saldo Líquido Disponível para a Associação</span>
               <span className="font-mono-num text-2xl font-bold" style={{ color: "var(--accent-emerald)" }}>
@@ -228,7 +235,7 @@ export default async function ApoiePage() {
           </div>
 
           {(data.recentExpenses.length > 0 || data.recentTransactions.length > 0) && (
-            <div className="rounded-2xl border p-5 space-y-3" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
+            <div className="rounded-xl border p-5 space-y-3" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
               <h3 className="font-display text-lg font-semibold">Últimos registros</h3>
               <ul className="space-y-2 text-xs">
                 {data.recentExpenses.map((e) => (

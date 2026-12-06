@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { PerfilClient, type MeUser } from "./PerfilClient";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Meu Perfil", robots: { index: false } };
 
 export default async function PerfilPage() {
   const session = await auth();
   if (!session?.user?.email) {
-    return <PerfilClient initialMe={null} />;
+    redirect("/entrar?callbackUrl=/perfil");
   }
 
   let me: MeUser = {

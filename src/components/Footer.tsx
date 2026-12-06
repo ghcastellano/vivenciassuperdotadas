@@ -45,8 +45,8 @@ export function Footer() {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold transition-colors hover:underline"
-                style={{ color: "var(--text-primary)" }}
+                className="inline-flex min-h-[40px] items-center gap-1 text-sm font-medium transition-colors hover:underline"
+                style={{ color: "var(--text-secondary)" }}
               >
                 <span>{item.label}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
@@ -59,7 +59,7 @@ export function Footer() {
         <div className="mt-10 grid gap-10 md:grid-cols-3">
           <div>
             <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--accent-emerald)" }}>
-              01 · Propósito
+              Propósito
             </p>
             <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
               Espaço aberto e baseado em evidências para compreender a superdotação sem romantização, sem patologização e sem exclusivismo.
@@ -68,9 +68,9 @@ export function Footer() {
 
           <div>
             <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--accent-emerald)" }}>
-              02 · Navegação
+              Navegação
             </p>
-            <ul className="grid grid-cols-2 gap-y-2 gap-x-4 text-sm">
+            <ul className="grid grid-cols-2 gap-x-4 text-sm [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center">
               <li><Link href="/sobre" className="hover:underline">Associação</Link></li>
               <li><Link href="/conhecimento" className="hover:underline">Conhecimento</Link></li>
               <li><Link href="/profissionais" className="hover:underline">Profissionais</Link></li>
@@ -84,12 +84,12 @@ export function Footer() {
 
           <div>
             <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--accent-emerald)" }}>
-              03 · Aviso Ético
+              Aviso ético
             </p>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+            <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
               Este portal não realiza diagnósticos clínicos. Avaliação e acompanhamento devem ser feitos por profissionais habilitados (CRP / CRM / Psicopedagogia).
             </p>
-            <div className="mt-3 flex flex-wrap gap-4 text-xs" style={{ color: "var(--text-muted)" }}>
+            <div className="mt-2 flex flex-wrap gap-x-4 text-sm [&_a]:inline-flex [&_a]:min-h-[40px] [&_a]:items-center" style={{ color: "var(--text-secondary)" }}>
               <Link href="/privacidade" className="underline">Privacidade (LGPD)</Link>
               <Link href="/entrar" className="underline">Entrar / Perfil</Link>
               <Link href="/admin" className="underline">Área Administrativa</Link>

@@ -56,7 +56,7 @@ export function SpotlightCard({
         setCoords({ x: e.clientX - rect.left, y: e.clientY - rect.top });
       }}
       onMouseLeave={() => setCoords(null)}
-      className={`editorial-card relative overflow-hidden rounded-2xl ${className}`}
+      className={`editorial-card relative overflow-hidden rounded-xl ${className}`}
     >
       {coords && !reducedMotion && !focusMode && (
         <div

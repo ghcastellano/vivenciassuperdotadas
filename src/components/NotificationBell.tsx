@@ -122,7 +122,7 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
           <span
-            className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white shadow-sm"
+            className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[11px] font-bold text-white shadow-sm"
             style={{ backgroundColor: "#BD4626" }}
           >
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -195,7 +195,7 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
                         “{n.comment_preview}”
                       </p>
                     )}
-                    <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                       {formatRelativeTime(n.created_at)}
                     </p>
                   </div>

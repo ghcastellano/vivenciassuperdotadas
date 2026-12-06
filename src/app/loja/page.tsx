@@ -176,7 +176,7 @@ export default function LojaPage() {
 
       {/* Highlighted Book: Vivi Goods (UICLAP) */}
       <div
-        className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:p-6"
+        className="mt-8 flex flex-col justify-between gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:p-6"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--accent-crimson)" }}
       >
         <div className="space-y-1">
@@ -221,7 +221,7 @@ export default function LojaPage() {
       {/* Full-Width Responsive Product Grid (1 col mobile, 2 cols tablet, 3 cols desktop) */}
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredProducts.map((p) => (
-          <article key={p.id} className="editorial-card overflow-hidden rounded-2xl flex flex-col justify-between">
+          <article key={p.id} className="editorial-card overflow-hidden rounded-xl flex flex-col justify-between">
             <div>
               <div className="aspect-[4/3] w-full overflow-hidden bg-black/5">
                 <ImageCurtainReveal src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
@@ -283,7 +283,7 @@ export default function LojaPage() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="btn-primary flex min-h-[52px] w-full items-center justify-between rounded-2xl px-5 py-3 text-sm font-semibold shadow-2xl"
+            className="btn-primary flex min-h-[52px] w-full items-center justify-between rounded-xl px-5 py-3 text-sm font-semibold shadow-2xl"
           >
             <span className="flex items-center gap-2">
               <ShoppingCart className="h-4 w-4" />
@@ -321,7 +321,7 @@ export default function LojaPage() {
                 cart.map((item, idx) => (
                   <div
                     key={`${item.productId}-${item.variant || "std"}`}
-                    className="flex items-center gap-3 rounded-2xl border p-3"
+                    className="flex items-center gap-3 rounded-xl border p-3"
                     style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
                   >
                     <img src={item.imageUrl} alt={item.name} className="h-16 w-16 rounded-xl object-cover shrink-0" />

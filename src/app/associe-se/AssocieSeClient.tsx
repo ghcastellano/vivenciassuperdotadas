@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { DEFAULT_AVATAR_CONFIG, type AvatarConfig } from "@/lib/avatar";
 import { AvatarStudio } from "@/components/AvatarStudio";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
@@ -36,6 +37,12 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
   const [neurodivergences, setNeurodivergences] = useState<string[]>(
     initial.neurodivergences.length > 0 ? initial.neurodivergences : ["ahsd"]
   );
+  const { status: sessionStatus } = useSession();
+  // Quem está se associando pela primeira vez percorre 2 etapas (dados → avatar); quem edita vê tudo de uma vez.
+  const [step, setStep] = useState<1 | 2>(1);
+  const formRef = useRef<HTMLFormElement>(null);
+  const showData = isEditingExisting || step === 1;
+  const showAvatar = isEditingExisting || step === 2;
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [autoSaveState, setAutoSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -131,9 +138,13 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
       }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setStatus("error");
+      if (res.status === 401) {
+        setErrorMsg("Este e-mail já tem uma conta. Entre nela para continuar — seu avatar fica salvo neste navegador.");
+        return;
+      }
       setErrorMsg(data.error || "Não foi possível concluir.");
       return;
     }
@@ -160,7 +171,7 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
 
       {status === "done" ? (
         <div
-          className="mt-8 rounded-2xl border p-8 text-center space-y-5"
+          className="mt-8 rounded-xl border p-8 text-center space-y-5"
           style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--accent-emerald)" }}
         >
           <CheckCircle2 className="mx-auto h-10 w-10" style={{ color: "var(--accent-emerald)" }} />
@@ -183,7 +194,42 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
           </a>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+        <form ref={formRef} onSubmit={handleSubmit} className="mt-8 space-y-8">
+          {!isEditingExisting && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ol className="flex items-center gap-2 text-xs font-semibold" aria-label="Etapas da associação">
+                {(["Seus dados", "Seu Avatar Único"] as const).map((label, idx) => {
+                  const n = (idx + 1) as 1 | 2;
+                  const current = step === n;
+                  return (
+                    <li key={label} className="flex items-center gap-2" aria-current={current ? "step" : undefined}>
+                      {idx > 0 && <span className="h-px w-6" style={{ backgroundColor: "var(--border-subtle)" }} />}
+                      <span
+                        className="font-mono-num flex h-7 w-7 items-center justify-center rounded-full border"
+                        style={{
+                          borderColor: current || step > n ? "var(--accent-emerald)" : "var(--border-subtle)",
+                          backgroundColor: current ? "var(--accent-emerald)" : "transparent",
+                          color: current ? "#FAF7F2" : step > n ? "var(--accent-emerald)" : "var(--text-muted)",
+                        }}
+                      >
+                        {step > n ? "✓" : n}
+                      </span>
+                      <span style={{ color: current ? "var(--text-primary)" : "var(--text-muted)" }}>{label}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              {sessionStatus === "unauthenticated" && (
+                <Link
+                  href="/entrar?callbackUrl=/associe-se"
+                  className="inline-flex min-h-[44px] items-center text-sm font-semibold underline"
+                  style={{ color: "var(--accent-emerald)" }}
+                >
+                  Já tenho conta · Entrar
+                </Link>
+              )}
+            </div>
+          )}
           {isEditingExisting && autoSaveState !== "idle" && (
             <div className="flex justify-end">
               <span
@@ -206,21 +252,35 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
               </span>
             </div>
           )}
-          <AvatarStudio
-            config={avatarConfig}
-            onChange={setAvatarConfig}
-            neurodivergences={neurodivergences}
-            onNeuroChange={setNeurodivergences}
-            personName={name || "Seu Nome"}
-            manifesto={manifesto}
-          />
+          {showAvatar && (
+            <AvatarStudio
+              config={avatarConfig}
+              onChange={setAvatarConfig}
+              neurodivergences={neurodivergences}
+              onNeuroChange={setNeurodivergences}
+              personName={name || "Seu Nome"}
+              manifesto={manifesto}
+            />
+          )}
 
           <div
-            className="space-y-4 rounded-2xl border p-6"
+            className="space-y-4 rounded-xl border p-6"
             style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
           >
-            <h2 className="font-display text-xl font-semibold">Seus dados de associação</h2>
-            {errorMsg && <p className="text-sm font-semibold" style={{ color: "var(--accent-crimson)" }}>{errorMsg}</p>}
+            <h2 className="font-display text-xl font-semibold">
+              {showData ? "Seus dados de associação" : "Últimos detalhes"}
+            </h2>
+            {errorMsg && (
+              <p role="alert" className="text-sm font-semibold" style={{ color: "var(--accent-crimson)" }}>
+                {errorMsg}{" "}
+                {errorMsg.startsWith("Este e-mail já tem") && (
+                  <Link href="/entrar?callbackUrl=/associe-se" className="underline">
+                    Entrar agora
+                  </Link>
+                )}
+              </p>
+            )}
+            {showData && (
             <div className="grid gap-4 sm:grid-cols-2">
               <input
                 required
@@ -283,17 +343,35 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
                 style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}
               />
             </div>
+            )}
 
+            {showData && !isEditingExisting && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (formRef.current && !formRef.current.reportValidity()) return;
+                  setStep(2);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-md px-6 py-3 text-sm font-semibold"
+              >
+                <span>Continuar para o Avatar</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
+
+            {showAvatar && (
+            <>
             <label className="flex items-start gap-3 pt-1 text-sm">
               <input
                 type="checkbox"
                 checked={showInDirectory}
                 onChange={(e) => setShowInDirectory(e.target.checked)}
-                className="mt-1 h-4 w-4"
+                className="mt-0.5 h-5 w-5 shrink-0"
               />
               <span style={{ color: "var(--text-secondary)" }}>
-                Exibir meu <strong>Avatar Único</strong> de forma anônima na amostra da comunidade em{" "}
-                <code>/comunidade</code> (seu nome e e-mail nunca são exibidos).
+                Exibir meu <strong>Avatar Único</strong> de forma anônima na amostra da{" "}
+                página da Comunidade (seu nome e e-mail nunca são exibidos).
               </span>
             </label>
 
@@ -303,7 +381,7 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
                 required
                 checked={acceptedCode}
                 onChange={(e) => setAcceptedCode(e.target.checked)}
-                className="mt-1 h-4 w-4"
+                className="mt-0.5 h-5 w-5 shrink-0"
               />
               <span style={{ color: "var(--text-secondary)" }}>
                 Li e concordo com o <strong>Estatuto Social</strong>, a{" "}
@@ -316,6 +394,17 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
               </span>
             </label>
 
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+            {!isEditingExisting && (
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="btn-secondary inline-flex min-h-[46px] items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Voltar aos dados</span>
+              </button>
+            )}
             <button
               type="submit"
               disabled={status === "saving"}
@@ -327,6 +416,9 @@ export function AssocieSeClient({ initial }: { initial: InitialMemberProfile }) 
                 ? "Salvar alterações do meu Avatar"
                 : "Enviar Solicitação de Associação"}
             </button>
+            </div>
+            </>
+            )}
           </div>
         </form>
       )}

@@ -124,7 +124,7 @@ export default function EntrarPage() {
             <BrandMark size={38} />
           </div>
           <div>
-            <p className="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style={{ color: "var(--accent-emerald)" }}>
+            <p className="font-mono-num text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--accent-emerald)" }}>
               Acesso à Comunidade
             </p>
             <h1 className="mt-1 font-display text-2xl sm:text-3xl font-semibold">

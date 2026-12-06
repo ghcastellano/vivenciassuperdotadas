@@ -56,10 +56,10 @@ export function ProfessionalCard({ partner }: { partner: PartnerItem }) {
               href={toWhatsAppHref(partner.whatsapp, partner.name)}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary inline-flex min-h-[38px] items-center gap-2 px-3.5 py-1.5 text-xs font-semibold"
+              className="btn-secondary inline-flex min-h-[44px] items-center gap-2 px-4 py-2 text-xs font-semibold"
               title="Abrir conversa no WhatsApp"
             >
-              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+              <MessageCircle className="h-4 w-4 shrink-0" style={{ color: "var(--accent-emerald)" }} />
               <span className="font-mono-num">WhatsApp · {partner.whatsapp}</span>
             </a>
           )}
@@ -85,7 +85,7 @@ export function ProfessionalCard({ partner }: { partner: PartnerItem }) {
             href={partner.social_url || partner.contact_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="link-editorial inline-flex items-center gap-1 font-semibold"
+            className="link-editorial inline-flex min-h-[44px] items-center gap-1 font-semibold"
           >
             <span>Perfil</span>
             <ExternalLink className="h-3 w-3" />

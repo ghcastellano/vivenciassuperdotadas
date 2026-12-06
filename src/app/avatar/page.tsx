@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { DEFAULT_AVATAR_CONFIG, type AvatarConfig } from "@/lib/avatar";
+
+export const metadata: Metadata = {
+  title: "Avatar Único",
+  description: "Cartão de Avatar Único da comunidade Vivências Superdotadas.",
+  robots: { index: false },
+};
 
 export default async function AvatarCardPage({
   searchParams,
@@ -26,7 +33,7 @@ export default async function AvatarCardPage({
   return (
     <div className="mx-auto max-w-xl px-5 py-16 sm:px-8">
       <div
-        className="rounded-3xl border p-8 text-center space-y-6 shadow-xl"
+        className="rounded-xl border p-8 text-center space-y-6 shadow-xl"
         style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
       >
         <div className="space-y-1">

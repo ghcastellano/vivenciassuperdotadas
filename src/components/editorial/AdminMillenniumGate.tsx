@@ -112,6 +112,13 @@ export function AdminMillenniumGate() {
               basta enviar abaixo uma demonstração matemática formal completa e inédita de um dos problemas em aberto
               mais difíceis da história.
             </p>
+            <Link
+              href="/entrar?callbackUrl=/admin"
+              className="btn-secondary inline-flex min-h-[44px] items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold"
+            >
+              <span>Sou admin · Entrar na conta</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           {/* Animated Critical Strip / Zeta Spiral SVG */}
@@ -119,7 +126,7 @@ export function AdminMillenniumGate() {
             className="relative flex flex-col items-center justify-center border p-5"
             style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
           >
-            <span className="font-mono-num text-[10px] uppercase tracking-widest mb-2" style={{ color: "var(--text-muted)" }}>
+            <span className="font-mono-num text-[11px] uppercase tracking-widest mb-2" style={{ color: "var(--text-muted)" }}>
               Faixa Crítica · Re(s) = ½
             </span>
             <svg width="210" height="190" viewBox="0 0 210 190" fill="none" aria-hidden="true">
@@ -168,7 +175,7 @@ export function AdminMillenniumGate() {
                 />
               ))}
             </svg>
-            <span className="font-mono-num text-[10px] mt-1" style={{ color: "var(--accent-emerald)" }}>
+            <span className="font-mono-num text-[11px] mt-1" style={{ color: "var(--accent-emerald)" }}>
               zeros não-triviais → ∞
             </span>
           </div>
@@ -247,7 +254,7 @@ export function AdminMillenniumGate() {
             </button>
 
             <div className="flex flex-wrap items-center gap-4 text-xs">
-              <Link href="/entrar" className="link-editorial font-semibold inline-flex items-center gap-1">
+              <Link href="/entrar?callbackUrl=/admin" className="link-editorial font-semibold inline-flex items-center gap-1">
                 <span>Sou admin · Entrar na conta</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>

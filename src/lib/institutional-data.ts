@@ -179,7 +179,7 @@ export const DEFAULT_PRODUCTS = [
     name: "Camiseta Manifesto — Flor & Infinito",
     description: "Algodão 100% penteado em tom Papel Quente com a arte original pintada à mão do Vivências Superdotadas.",
     price_cents: 8900,
-    image_url: "/images/logo-vivencias.jpg",
+    image_url: "/images/logo-vivencias.webp",
     category: "Vestuário",
   },
   {
@@ -187,7 +187,7 @@ export const DEFAULT_PRODUCTS = [
     name: "Print Fine Art — Obra Original Vivências",
     description: "Impressão em papel algodão 300g mantendo fielmente as pinceladas e textura da tela original.",
     price_cents: 6500,
-    image_url: "/images/logo-vivencias.jpg",
+    image_url: "/images/logo-vivencias.webp",
     category: "Arte",
   },
   {
@@ -195,7 +195,7 @@ export const DEFAULT_PRODUCTS = [
     name: "Caneca Esmeralda — Primeira Pessoa",
     description: "Cerâmica fosca 325ml. 100% do lucro revertido para manter a infraestrutura e eventos gratuitos da associação.",
     price_cents: 4900,
-    image_url: "/images/logo-vivencias.jpg",
+    image_url: "/images/logo-vivencias.webp",
     category: "Cotidiano",
   },
 ];

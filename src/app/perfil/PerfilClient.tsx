@@ -37,7 +37,7 @@ export function PerfilClient({ initialMe }: { initialMe: MeUser | null }) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16 text-center">
         <div
-          className="rounded-2xl border p-8 space-y-4"
+          className="rounded-xl border p-8 space-y-4"
           style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
         >
           <h1 className="font-display text-2xl font-semibold">Você ainda não entrou na sua conta</h1>
@@ -56,7 +56,7 @@ export function PerfilClient({ initialMe }: { initialMe: MeUser | null }) {
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
       <div
-        className="rounded-2xl border p-6 sm:p-8 space-y-6"
+        className="rounded-xl border p-6 sm:p-8 space-y-6"
         style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
       >
         <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5" style={{ borderColor: "var(--border-subtle)" }}>
@@ -80,7 +80,7 @@ export function PerfilClient({ initialMe }: { initialMe: MeUser | null }) {
           </button>
         </div>
 
-        <div className="flex flex-col items-center gap-4 rounded-2xl border p-6 text-center" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
+        <div className="flex flex-col items-center gap-4 rounded-xl border p-6 text-center" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
           <AvatarDisplay
             config={initialMe.avatar_config}
             neurodivergences={initialMe.neurodivergences?.length ? initialMe.neurodivergences : ["ahsd"]}
@@ -166,7 +166,7 @@ export function PerfilClient({ initialMe }: { initialMe: MeUser | null }) {
                   <Dumbbell className="h-3.5 w-3.5" /> Exclusivo Associados
                 </span>
                 <span
-                  className="rounded px-2 py-0.5 font-mono-num text-[10px] font-semibold"
+                  className="rounded px-2 py-0.5 font-mono-num text-[11px] font-semibold"
                   style={{ backgroundColor: "var(--bg-card)", color: "var(--text-muted)" }}
                 >
                   Código: IBQMRGZF

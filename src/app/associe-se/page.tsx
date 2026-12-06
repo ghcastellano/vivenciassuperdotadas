@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { DEFAULT_AVATAR_CONFIG, type AvatarConfig } from "@/lib/avatar";
 import { isDatabaseConfigured, query } from "@/lib/db";
 import { AssocieSeClient, type InitialMemberProfile } from "./AssocieSeClient";
+
+export const metadata: Metadata = {
+  title: "Associe-se",
+  description: "Associe-se gratuitamente à Vivências Superdotadas e crie seu Avatar Único.",
+  alternates: { canonical: "/associe-se" },
+};
 
 export const dynamic = "force-dynamic";
 

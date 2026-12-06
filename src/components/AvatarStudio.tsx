@@ -156,13 +156,13 @@ export function AvatarStudio({
 
   return (
     <div
-      className="rounded-2xl border p-5 sm:p-6"
+      className="rounded-xl border p-5 sm:p-6"
       style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
     >
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* Preview Card */}
         <div
-          className="flex flex-col items-center justify-between rounded-2xl border p-5 text-center"
+          className="flex flex-col items-center justify-between rounded-xl border p-5 text-center"
           style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
         >
           <div>

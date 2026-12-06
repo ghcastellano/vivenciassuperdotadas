@@ -176,7 +176,7 @@ export function TiltedArtworkCard({
         data-cursor-label="Obra original"
         onMouseMove={onMove}
         onMouseLeave={reset}
-        className="relative overflow-hidden rounded-3xl border p-3.5 shadow-2xl transition-transform duration-200 ease-out"
+        className="relative overflow-hidden rounded-xl border p-3.5 shadow-2xl transition-transform duration-200 ease-out"
         style={{
           backgroundColor: "var(--bg-card)",
           borderColor: "var(--border-subtle)",
@@ -184,7 +184,7 @@ export function TiltedArtworkCard({
           transformStyle: "preserve-3d",
         }}
       >
-        <div className="relative overflow-hidden rounded-2xl">
+        <div className="relative overflow-hidden rounded-xl">
           <img
             src={src}
             alt={alt}
