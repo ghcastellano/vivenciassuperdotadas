@@ -335,7 +335,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
     <div className="admin-panel mx-auto max-w-[1400px] px-4 py-6 sm:px-8 sm:py-10 lg:px-10 space-y-5 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4 sm:pb-6" style={{ borderColor: "var(--border-subtle)" }}>
-        <div>
+        <div className="min-w-0">
           <p className="font-mono-num text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--accent-emerald)" }}>
             Gestão da Associação
           </p>
@@ -630,14 +630,14 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
               </table>
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {pagedMembers.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-xl border p-4 flex flex-col justify-between gap-3"
+                  className="min-w-0 rounded-xl border p-4 flex flex-col justify-between gap-3"
                   style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase"
@@ -834,14 +834,14 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
               </table>
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {pagedProfs.map((p) => (
               <div
                 key={p.id}
-                className="rounded-xl border p-4 flex flex-col justify-between gap-3"
+                className="min-w-0 rounded-xl border p-4 flex flex-col justify-between gap-3"
                 style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase"
@@ -997,7 +997,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
               Nenhuma submissão encontrada para os filtros selecionados.
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {pagedSubmissions.map((s) => (
                 <div
                   key={s.id}
@@ -1075,7 +1075,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
 
       {/* TAB 3: Eventos */}
       {tab === "eventos" && (
-        <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] items-start">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr] items-start">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold">Eventos Publicados</h2>
@@ -1186,7 +1186,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
 
       {/* TAB 4: Custos & Transparência */}
       {tab === "custos" && (
-        <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] items-start">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr] items-start">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold flex items-center gap-2">
@@ -1232,7 +1232,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
             ) : (
               pagedExpenses.map((ex) => (
                 <div key={ex.id} className="rounded-xl border p-4 flex items-center justify-between" style={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-subtle)" }}>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-semibold text-sm">[{ex.category}] {ex.description}</p>
                     <p className="font-mono-num text-xs" style={{ color: "var(--accent-crimson)" }}>
                       R$ {(ex.amount_cents / 100).toFixed(2)}
@@ -1275,7 +1275,7 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
 
       {/* TAB 5: Administradores & Membros */}
       {tab === "admins" && (
-        <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] items-start">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr] items-start">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold">Contas Cadastradas &amp; Permissões</h2>
