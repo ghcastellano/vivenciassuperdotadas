@@ -206,3 +206,25 @@ html.dark .btn-primary {
     font-size: 16px;
   }
 }
+
+/* iOS: campos de data ignoram width:100% e estouram o cartão sem isto. */
+.admin-panel input[type="date"],
+.admin-panel input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+.admin-panel input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Abas roláveis do admin: sem barra de rolagem visível. */
+.admin-panel [role="tablist"] {
+  scrollbar-width: none;
+}
+.admin-panel [role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
