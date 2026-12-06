@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Shield, Check, X, Trash2, Plus, Users, Stethoscope, Calendar, Receipt, MessageSquare, Pencil, Table2, LayoutGrid, Search } from "lucide-react";
+import { Shield, Check, X, Trash2, Plus, Users, Stethoscope, Calendar, Receipt, MessageSquare, Pencil, Table2, LayoutGrid, Search, MoreHorizontal } from "lucide-react";
 
 export interface AdminData {
   readOnly: boolean;
@@ -66,6 +66,7 @@ type AdminTab = "associacoes" | "profissionais" | "comunidade" | "eventos" | "cu
 export function AdminClient({ initialData }: { initialData: AdminData }) {
   const [data, setData] = useState<AdminData>(initialData);
   // Abre direto onde há decisão esperando: é o que se faz no painel na maior parte das vezes.
+  const [moreOpen, setMoreOpen] = useState(false);
   const [tab, setTab] = useState<AdminTab>(() => {
     if ((initialData.memberships || []).some((m) => m.membership_status === "pending")) return "associacoes";
     if (initialData.professionals.some((p) => p.status === "pending")) return "profissionais";
@@ -331,8 +332,33 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
     );
   };
 
+  const navItems: { key: AdminTab; label: string; total: number; pending: number; Icon: typeof Users }[] = [
+    { key: "associacoes", label: "Associações", total: (data.memberships || []).length, pending: pendingMembers.length, Icon: Users },
+    { key: "profissionais", label: "Profissionais", total: data.professionals.length, pending: pendingProfs.length, Icon: Stethoscope },
+    { key: "comunidade", label: "Comunidade", total: data.submissions.length, pending: pendingSubs.length, Icon: MessageSquare },
+    { key: "eventos", label: "Eventos", total: data.events.length, pending: 0, Icon: Calendar },
+    { key: "custos", label: "Custos", total: data.expenses.length, pending: 0, Icon: Receipt },
+    { key: "admins", label: "Contas", total: mergedAccounts.length, pending: 0, Icon: Shield },
+  ];
+  const currentNav = navItems.find((n) => n.key === tab) || navItems[0];
+  const primaryNav = navItems.slice(0, 4);
+  const moreNav = navItems.slice(4);
+  const moreActive = moreNav.some((n) => n.key === tab);
+  const goTab = (key: AdminTab) => {
+    setTab(key);
+    setMoreOpen(false);
+    setStatusFilter("all");
+    setKindFilter("all");
+    setEventFilter("all");
+    setExpenseCatFilter("all");
+    setRoleFilter("all");
+    setSearchQuery("");
+    setPage(1);
+    window.scrollTo({ top: 0 });
+  };
+
   return (
-    <div className="admin-panel mx-auto max-w-[1400px] px-4 py-6 sm:px-8 sm:py-10 lg:px-10 space-y-5 sm:space-y-8">
+    <div className="admin-panel mx-auto max-w-[1400px] px-4 pt-6 pb-28 sm:px-8 sm:py-10 lg:px-10 space-y-5 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4 sm:pb-6" style={{ borderColor: "var(--border-subtle)" }}>
         <div className="min-w-0">
@@ -406,38 +432,20 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         </div>
       </div>
 
-      {/* Navigation Tabs — no celular: faixa única rolável, fixa sob o cabeçalho */}
+      {/* Navigation Tabs — desktop/tablet. No celular a navegação é a barra inferior. */}
       <div
-        className="sticky top-16 z-30 -mx-4 flex gap-2 overflow-x-auto border-b px-4 py-2.5 sm:static sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-3 sm:pt-0"
-        style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}
+        className="hidden gap-2 border-b pb-3 sm:flex sm:flex-wrap"
+        style={{ borderColor: "var(--border-subtle)" }}
         role="tablist"
         aria-label="Seções do painel"
       >
-        {(
-          [
-            ["associacoes", "Associações", (data.memberships || []).length, pendingMembers.length],
-            ["profissionais", "Profissionais", data.professionals.length, pendingProfs.length],
-            ["comunidade", "Comunidade", data.submissions.length, pendingSubs.length],
-            ["eventos", "Eventos", data.events.length, 0],
-            ["custos", "Custos", data.expenses.length, 0],
-            ["admins", "Contas", mergedAccounts.length, 0],
-          ] as const
-        ).map(([key, label, total, pending]) => (
+        {navItems.map(({ key, label, total, pending }) => (
           <button
             key={key}
             type="button"
             role="tab"
             aria-selected={tab === key}
-            onClick={() => {
-              setTab(key);
-              setStatusFilter("all");
-              setKindFilter("all");
-              setEventFilter("all");
-              setExpenseCatFilter("all");
-              setRoleFilter("all");
-              setSearchQuery("");
-              setPage(1);
-            }}
+            onClick={() => goTab(key)}
             className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors"
             style={{
               backgroundColor: tab === key ? "var(--accent-emerald)" : "var(--bg-surface)",
@@ -458,6 +466,15 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
             )}
           </button>
         ))}
+      </div>
+
+      {/* Título da seção atual no celular (as abas ficam na barra inferior) */}
+      <div className="flex items-baseline justify-between gap-3 sm:hidden">
+        <h2 className="font-display text-xl font-semibold">{currentNav.label}</h2>
+        <span className="font-mono-num text-xs" style={{ color: "var(--text-muted)" }}>
+          {currentNav.pending > 0 ? `${currentNav.pending} pendentes · ` : ""}
+          {currentNav.total} no total
+        </span>
       </div>
 
       {/* Barra de Busca, Filtro & Modo Tabela/Cards para Associações e Profissionais */}
@@ -1398,10 +1415,94 @@ export function AdminClient({ initialData }: { initialData: AdminData }) {
         </section>
       )}
 
+      {/* Barra inferior — navegação do painel no celular */}
+      {moreOpen && (
+        <div className="fixed inset-0 z-40 sm:hidden" onClick={() => setMoreOpen(false)}>
+          <div className="absolute inset-0 bg-black/40" />
+          <div
+            role="menu"
+            aria-label="Mais seções"
+            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t p-3"
+            style={{
+              backgroundColor: "var(--bg-card)",
+              borderColor: "var(--border-subtle)",
+              paddingBottom: "calc(4.75rem + env(safe-area-inset-bottom))",
+            }}
+          >
+            {moreNav.map(({ key, label, total, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                role="menuitem"
+                onClick={() => goTab(key)}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold"
+                style={{
+                  backgroundColor: tab === key ? "var(--bg-surface)" : "transparent",
+                  color: tab === key ? "var(--accent-emerald)" : "var(--text-primary)",
+                }}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="flex-1">{label}</span>
+                <span className="font-mono-num text-xs font-normal" style={{ color: "var(--text-muted)" }}>{total}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <nav
+        aria-label="Seções do painel"
+        className="admin-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t sm:hidden"
+        style={{
+          backgroundColor: "var(--bg-card)",
+          borderColor: "var(--border-subtle)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+        }}
+      >
+        {primaryNav.map(({ key, label, pending, Icon }) => {
+          const active = tab === key && !moreOpen;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => goTab(key)}
+              className="relative flex min-w-0 flex-col items-center justify-center gap-1"
+              style={{ color: active ? "var(--accent-emerald)" : "var(--text-muted)" }}
+            >
+              <span className="relative">
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
+                {pending > 0 && (
+                  <span
+                    className="font-mono-num absolute -right-3 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none"
+                    style={{ backgroundColor: "var(--accent-crimson)", color: "#FFFFFF" }}
+                    aria-label={`${pending} pendentes`}
+                  >
+                    {pending}
+                  </span>
+                )}
+              </span>
+              <span className="max-w-full truncate">{label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          aria-expanded={moreOpen}
+          aria-haspopup="menu"
+          onClick={() => setMoreOpen((v) => !v)}
+          className="flex min-w-0 flex-col items-center justify-center gap-1"
+          style={{ color: moreActive || moreOpen ? "var(--accent-emerald)" : "var(--text-muted)" }}
+        >
+          <MoreHorizontal className="h-5 w-5" strokeWidth={moreActive || moreOpen ? 2.4 : 1.8} />
+          <span>Mais</span>
+        </button>
+      </nav>
+
       {successNotice && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-sm items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-lg"
+          className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-sm sm:bottom-4 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-lg"
           style={{ backgroundColor: "var(--accent-emerald)", color: "#FFFFFF" }}
         >
           <Check className="h-4 w-4 shrink-0" />

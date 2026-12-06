@@ -228,3 +228,12 @@ html.dark .btn-primary {
 .admin-panel [role="tablist"]::-webkit-scrollbar {
   display: none;
 }
+
+/* Barra inferior do admin (celular): anula os ajustes genéricos de botão do painel. */
+.admin-panel .admin-bottom-nav button {
+  min-height: 60px;
+  padding: 6px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+}
